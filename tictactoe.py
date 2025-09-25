@@ -34,7 +34,8 @@ def player(board):
 
 
 def actions(board):
-    return [(i, j) for i in range(3) for j in range(3) if board[i][j] == EMPTY]
+    return {(i, j) for i in range(3) for j in range(3) if board[i][j] is None}
+
 
 
 def result(board, action):
@@ -42,12 +43,17 @@ def result(board, action):
     Returns the board that results from making move (i, j) on the board.
     """
     i, j = action
+    
+    if i < 0 or i > 2 or j < 0 or j > 2:
+        raise Exception("Invalid move")
+    if board[i][j] is not None:
+        raise Exception("Cell already taken")
     if board[i][j] != EMPTY:
         raise Exception("Invalid action: cell is not empty.")
     
     # Use list comprehension for more efficient copying
     new_board = [row[:] for row in board]  # Shallow copy of each row
-    new_board[i][j] = player(board)
+    new_board[i][j] = player(new_board)
     return new_board
 
 
@@ -103,72 +109,80 @@ def utility(board):
     else: return 0
 
 
-# def min_value(board):
-#     if terminal(board):
-#         return utility(board)
-#     v = float('inf')
-#     for move in actions(board):
-#         v = min(v, max_value(result(board, move)))
-#     return v
-# def max_value(board):
-#     if terminal(board):
-#         return utility(board)
-#     v = -float('inf')
-#     for move in actions(board):
-#         v = max(v, min_value(result(board, move)))
-#     return v
-# def minimax(board):
-#     """
-#     Returns the optimal action for the current player on the board.
-#     """
-#     possible_moves = actions(board)
-#     mi = None   
-#     if terminal(board) : return None
-#     if(player(board) == X):
-#         Best_score = -float('inf')
-#         for move in possible_moves:
-#             boardaftermove = result(board,move)
-#             score = min_value(boardaftermove)   # recursion call
-#             if score > Best_score:
-#                 Best_score = score
-#                 mi = move
-#         #try to increase score   
-#     else:  # player == O
-#         minscore = float('inf')
-#         for move in possible_moves:
-#             boardaftermove = result(board, move)
-#             score = max_value(boardaftermove)   # recursion call
-#             if score < minscore:
-#                 minscore = score
-#                 mi = move
+def min_value(board):
+    if terminal(board):
+        return utility(board)
+    v = float('inf')
+    for move in actions(board):
+        v = min(v, max_value(result(board, move)))
+    return v
+def max_value(board):
+    if terminal(board):
+        return utility(board)
+    v = -float('inf')
+    for move in actions(board):
+        v = max(v, min_value(result(board, move)))
+    return v
+def minimax(board):
+    """
+    Returns the optimal action for the current player on the board.
+    """
+    possible_moves = actions(board)
+    mi = None   
+    if terminal(board) : return None
+    if(player(board) == X):
+        Best_score = -float('inf')
+        for move in possible_moves:
+            boardaftermove = result(board,move)
+            score = min_value(boardaftermove)   # recursion call
+            if score > Best_score:
+                Best_score = score
+                mi = move
+        #try to increase score   
+    else:  # player == O
+        minscore = float('inf')
+        for move in possible_moves:
+            boardaftermove = result(board, move)
+            score = max_value(boardaftermove)   # recursion call
+            if score < minscore:
+                minscore = score
+                mi = move
 
         
-#     return mi
+    return mi
     
-def minimax(board,maximizing=None):
-    if maximizing is None:
-        maximizing = (player(board) == X)
-    #return krni hn moveeee;
-    if terminal(board): return utility(board), None
-    move = None
-    if maximizing:
-        Best_score = -float('inf')
-        #yani x ki turn hn hena to he wa
-        for available_move in actions(board):
-            resultant_board = result(board,available_move)
-            score,_ = minimax(resultant_board,False)
-            if score>Best_score:
-                Best_score = score
-                move = available_move
-            
-            
-    else:
-        Best_score = float('inf')
-        #yani x ki turn hn hena to he wa
-        for available_move in actions(board):
-            resultant_board = result(board,available_move)
-            score,_ = minimax(resultant_board,True)
-            if score<Best_score:
-                Best_score = score
-                move = available_move
-    return Best_score,move
+# def minimax(board):
+#     if terminal(board):
+#         return None
+
+#     def max_value(board):
+#         if terminal(board):
+#             return utility(board), None
+#         best_score = -float('inf')
+#         best_move = None
+#         for action in actions(board):
+#             score, _ = min_value(result(board, action))
+#             if score > best_score:
+#                 best_score = score
+#                 best_move = action
+#         return best_score, best_move
+
+#     def min_value(board):
+#         if terminal(board):
+#             return utility(board), None
+#         best_score = float('inf')
+#         best_move = None
+#         for action in actions(board):
+#             score, _ = max_value(result(board, action))
+#             if score < best_score:
+#                 best_score = score
+#                 best_move = action
+#         return best_score, best_move
+
+#     current_player = player(board)
+#     if current_player == "X":
+#         _, move = max_value(board)
+#     else:
+#         _, move = min_value(board)
+
+#     return move  # ONLY (i,j) tuple or None
